@@ -489,16 +489,16 @@ function gdpr_civicrm_permission(&$permissions) {
   $prefix = E::ts('CiviGDPR') . ': ';
   $permissions += [
     'access GDPR' => [
-      $prefix . E::ts('access GDPR'),
-      E::ts('View GDPR related information'),
+      'label' => $prefix . E::ts('access GDPR'),
+      'description' => E::ts('View GDPR related information'),
     ],
     'forget contact' => [
-      $prefix . E::ts('forget contact'),
-      E::ts('Anonymize contacts'),
+      'label' => $prefix . E::ts('forget contact'),
+      'description' => E::ts('Anonymize contacts'),
     ],
     'administer GDPR' => [
-      $prefix . E::ts('administer GDPR'),
-      E::ts('Manage GDPR settings'),
+      'label' => $prefix . E::ts('administer GDPR'),
+      'description' => E::ts('Manage GDPR settings'),
     ],
   ];
 }
