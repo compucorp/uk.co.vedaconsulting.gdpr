@@ -289,7 +289,7 @@ function gdpr_civicrm_tabset($tabsetName, &$tabs, $context) {
  */
 function gdpr_civicrm_export($exportTempTable, $headerRows, $sqlColumns, $exportMode, $componentTable = '', $ids = []) {
   $trackExports = CRM_Gdpr_Utils::getItem(CRM_Gdpr_Constants::GDPR_SETTING_GROUP, 'track_exports', NULL, FALSE);
-  if (version_compare(CRM_Utils_System::version(), '5.8.0', '>=') && $trackExports) {
+  if ($trackExports) {
     switch ($exportMode) {
       case CRM_Export_Form_Select::CONTACT_EXPORT:
         CRM_Gdpr_Export::contact($ids);
@@ -339,18 +339,6 @@ function _gdpr_addTermsConditionsTab(&$tabs, $entityType, $id) {
   ];
 }
 
-/*
- * Add a tab to show group subscription
- */
-function gdpr_civicrm_tabs(&$tabs, $contactID) {
-  if (_gdpr_isCiviCRMVersion47()) {
-    return;
-  }
-  if (CRM_Core_Permission::check('access GDPR')) {
-    _gdpr_addGDPRTab($tabs, $contactID);
-  }
-}
-
 function _gdpr_addGDPRTab(&$tabs, $contactID) {
   $url = CRM_Utils_System::url('civicrm/gdpr/view/tab', "reset=1&cid={$contactID}");
   $tabs[] = [
@@ -363,14 +351,6 @@ function _gdpr_addGDPRTab(&$tabs, $contactID) {
   ];
 }
 
-/**
- * Checks if civicrm version is 4.7
- *
- * @return mixed
- */
-function _gdpr_isCiviCRMVersion47(){
-  return version_compare(CRM_Utils_System::version(), '4.7', '>');
-}
 /**
  * Add navigation for GDPR Dashboard
  *
