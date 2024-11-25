@@ -18,7 +18,7 @@
   <version>3.7</version>
   <develStage>stable</develStage>
   <compatibility>
-    <ver>5.69</ver>
+    <ver>5.81</ver>
   </compatibility>
   <civix>
     <namespace>CRM/Gdpr</namespace>
