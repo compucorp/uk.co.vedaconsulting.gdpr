@@ -41,10 +41,10 @@ class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
     );
 
     //Track Exports
-    $this->addElement('checkbox', 'track_exports', E::ts('Do you Want to track Exports?'), NULL);
+    $this->addElement('checkbox', 'track_exports', E::ts('Track exports'), NULL);
 
     // determine if single or multiple activity should be created
-    $this->addElement('checkbox', 'single_export_activity', E::ts('Do you want to create single activity for the exported contacts?'), NULL);
+    $this->addElement('checkbox', 'single_export_activity', E::ts('Single export activity'), NULL);
 
     // Get all activity statuses
     $actStatuses = CRM_Gdpr_Utils::getAllActivityStatuses();
