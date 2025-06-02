@@ -2,6 +2,8 @@
 
 require_once 'gdpr.civix.php';
 use CRM_Gdpr_ExtensionUtil as E;
+use Civi\Token\Event\TokenRegisterEvent;
+use Civi\Token\Event\TokenValueEvent;
 
 /**
  * Implements hook_civicrm_config().
@@ -10,6 +12,16 @@ use CRM_Gdpr_ExtensionUtil as E;
  */
 function gdpr_civicrm_config(&$config) {
   _gdpr_civix_civicrm_config($config);
+  Civi::dispatcher()->addListener(
+    'civi.token.list',
+    'gdpr_civicrm_register_tokens',
+    500
+  );
+  Civi::dispatcher()->addListener(
+    'civi.token.eval',
+    'gdpr_civicrm_evaluate_tokens',
+    500
+  );
 }
 
 /**
@@ -355,64 +367,44 @@ function gdpr_civicrm_navigationMenu(&$menu) {
 
 }
 
-/**
- * implementation of hook_civicrm_token
- */
-function gdpr_civicrm_tokens(&$tokens) {
-  // Keeping this token only to sustain the old tokens otherwise,
-  // the token 'CommunicationPreferences' can be used in all places
-  $tokens['contact']['contact.comm_pref_supporter_url'] = E::ts("Communication Preferences URL");
-  $tokens['contact']['contact.comm_pref_supporter_link'] = E::ts("Communication Preferences Link");
-  $tokens['CommunicationPreferences'] = [
-    'CommunicationPreferences.comm_pref_supporter_url' => E::ts("Communication Preferences URL (Bulk Mailing)"),
-    'CommunicationPreferences.comm_pref_supporter_link' => E::ts("Communication Preferences Link (Bulk Mailing)"),
-  ];
+function gdpr_civicrm_register_tokens(TokenRegisterEvent $e) {
+  $e->register([
+    'entity' => 'CommunicationPreferences',
+    'field' => 'comm_pref_supporter_url',
+    'label' => E::ts("Communication Preferences URL (Bulk Mailing)"),
+  ]);
+  $e->register([
+    'entity' => 'CommunicationPreferences',
+    'field' => 'comm_pref_supporter_link',
+    'label' => E::ts("Communication Preferences Link (Bulk Mailing)"),
+  ]);
 }
 
-/**
- * implementation of hook_civicrm_tokenValues
- */
-function gdpr_civicrm_tokenValues(&$values, $cids, $job = null, $tokens = [], $context = null) {
-  if (!empty($tokens['contact']) OR !empty($tokens['CommunicationPreferences'])) {
-    /*
-    THIS CHANGE IS ONLY FOR ACTIONSCHEDULE (SEND EMAIL USING SCHEDULE REMINDER)
-
-    we have mentioned the contact custom tokens in token hook.
-    so whenever replaceHookToken called its trying replace Category 'Contact' tokens
-    (which cause null values in template result).
-
-    This is not happening when send email via contact summary or mailing,
-    because all other work flow to send emails are builds the contact details array
-    before replaceHookToken fired using this function CRM_Utils_Token::getTokenDetails().
-
-    When Action schedule send email, Contact Details get from BAO API Query
-    which doesn't return some default contact values ex: email_greetings,
-    postal greetings etc. So build the contact details array with all default values.
-
-    This changes is needed only when we have $tokens['contact']. Keeping this oly to sustain
-    the old token.
-    IN FUTURE or V3.0, WE CAN REMOVE THIS CHANGE ALONG WITH CONTACT CUSTOM TOKEN ABOVE.
-    */
-    $tokenValues = [];
-    $cids = isset($cids) ? $cids : [];
-    if ($context == 'CRM_Core_BAO_ActionSchedule') {
-      // Get extra contact details - that are probably no longer needed....
-      $tokenValues = _deprecated_gdpr_getTokenDetails($cids);
-    }
-    foreach ($cids as $cid) {
-      if (!empty($tokenValues[$cid])) {
-        $values[$cid] = array_merge($values[$cid], $tokenValues[$cid]);
-      }
-      $commPrefURL = CRM_Gdpr_CommunicationsPreferences_Utils::getCommPreferenceURLForContact($cid);
-      $link = sprintf("<a href='%s' target='_blank'>%s</a>",$commPrefURL, E::ts('Communication Preferences'));
-      $values[$cid]['contact.comm_pref_supporter_url'] = $commPrefURL;
-      $values[$cid]['contact.comm_pref_supporter_link'] = html_entity_decode($link);
-
-      //For Bulk Mailing
-      $values[$cid]['CommunicationPreferences.comm_pref_supporter_url'] = $commPrefURL;
-      $values[$cid]['CommunicationPreferences.comm_pref_supporter_link'] = html_entity_decode($link);
-    }
+function gdpr_civicrm_evaluate_tokens(TokenValueEvent $e) {
+  $messageTokens = $e->getTokenProcessor()->getMessageTokens();
+  $tokens = ['comm_pref_supporter_link', 'comm_pref_supporter_url'];
+  if (!array_intersect($messageTokens['contact'] ?? [], $tokens) && !array_intersect($messageTokens['CommunicationPreferences'] ?? [], $tokens)) {
+    return;
   }
+  foreach ($e->getRows() as $row) {
+    if (empty($row->context['contactId'])) {
+      continue;
+    }
+    $commPrefURL = CRM_Gdpr_CommunicationsPreferences_Utils::getCommPreferenceURLForContact($row->context['contactId']);
+    $link = sprintf("<a href='%s' target='_blank'>%s</a>",$commPrefURL, E::ts('Communication Preferences'));
+    $row->format('text/html')
+      ->tokens('CommunicationPreferences', 'comm_pref_supporter_url', $commPrefURL);
+    $row->format('text/html')
+      ->tokens('CommunicationPreferences', 'comm_pref_supporter_link', html_entity_decode($link));
+
+    // The contact versions of these tokens are deprecated and will cause notices, but we
+    // still resolve them here.
+    $row->format('text/html')
+      ->tokens('contact', 'comm_pref_supporter_url', $commPrefURL);
+    $row->format('text/html')
+      ->tokens('contact', 'comm_pref_supporter_link', html_entity_decode($link));
+  }
+
 }
 
 /**
@@ -564,85 +556,4 @@ function gdpr_civicrm_preProcess($formName, &$form) {
       ],
     ];
   }
-}
-
-/**
- * Do not use this function.
- *
- * Gives required details of contacts in an indexed array format so we
- * can iterate in a nice loop and do token evaluation
- *
- * @param array $contactIDs
- * @param array $returnProperties
- *   Of required properties.
- * @param bool $skipOnHold Don't return on_hold contact info also.
- *   Don't return on_hold contact info also.
- * @param bool $skipDeceased Don't return deceased contact info.
- *   Don't return deceased contact info.
- * @param array $extraParams
- *   Extra params - DEPRECATED
- * @param array $tokens
- *   The list of tokens we've extracted from the content.
- * @param string|null $className
- * @param int|null $jobID
- *   The mailing list jobID - this is a legacy param.
- *
- * @deprecated
- *
- * @return array - e.g [[1 => ['first_name' => 'bob'...], 34 => ['first_name' => 'fred'...]]]
- */
-function _deprecated_gdpr_getTokenDetails(
-  $contactIDs,
-) {
-
-  $fields = array_merge(array_keys(CRM_Contact_BAO_Contact::exportableFields()),
-    ['display_name', 'checksum', 'contact_id']
-  );
-  $custom = [];
-
-  foreach ($fields as $val) {
-    // The unavailable fields are not available as tokens, do not have a one-2-one relationship
-    // with contacts and are expensive to resolve.
-    // @todo see CRM-17253 - there are some other fields (e.g note) that should be excluded
-    // and upstream calls to this should populate return properties.
-    $unavailableFields = ['group', 'tag'];
-    if (!in_array($val, $unavailableFields)) {
-      $returnProperties[] = $val;
-      $cfID = CRM_Core_BAO_CustomField::getKeyID($val);
-      if ($cfID) {
-        $custom[] = $cfID;
-      }
-    }
-  }
-
-  $contactDetails = civicrm_api3('Contact', 'get', ['id' => ['IN' => $contactIDs], 'return' => $returnProperties])['values'];
-
-  foreach ($contactIDs as $contactID) {
-    if (array_key_exists($contactID, $contactDetails)) {
-      if (!empty($contactDetails[$contactID]['preferred_communication_method'])
-      ) {
-        $communicationPreferences = [];
-        foreach ((array) $contactDetails[$contactID]['preferred_communication_method'] as $val) {
-          if ($val) {
-            $communicationPreferences[$val] = CRM_Core_PseudoConstant::getLabel('CRM_Contact_DAO_Contact', 'preferred_communication_method', $val);
-          }
-        }
-        $contactDetails[$contactID]['preferred_communication_method'] = implode(', ', $communicationPreferences);
-      }
-
-      foreach ($custom as $cfID) {
-        if (isset($contactDetails[$contactID]["custom_{$cfID}"])) {
-          $contactDetails[$contactID]["custom_{$cfID}"] = CRM_Core_BAO_CustomField::displayValue($contactDetails[$contactID]["custom_{$cfID}"], $cfID);
-        }
-      }
-
-      // special case for greeting replacement
-      foreach (['email_greeting', 'postal_greeting', 'addressee'] as $val) {
-        if (!empty($contactDetails[$contactID][$val])) {
-          $contactDetails[$contactID][$val] = $contactDetails[$contactID]["{$val}_display"];
-        }
-      }
-    }
-  }
-  return $contactDetails;
 }
