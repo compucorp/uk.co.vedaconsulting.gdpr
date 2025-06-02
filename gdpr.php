@@ -149,7 +149,7 @@ function gdpr_civicrm_buildForm($formName, $form) {
       $templatePath = realpath(dirname(__FILE__).'/templates');
       CRM_Core_Region::instance('page-body')->add(
         [
-          'template' => "{$templatePath}/CRM/Gdpr/Event/ThankYou.tpl"
+          'template' => "{$templatePath}/CRM/Gdpr/Event/ThankYou.tpl",
         ]
       );
 
@@ -171,7 +171,7 @@ function gdpr_civicrm_buildForm($formName, $form) {
       $templatePath = realpath(dirname(__FILE__) . '/templates');
       CRM_Core_Region::instance('page-body')->add(
         [
-          'template' => "{$templatePath}/CRM/Gdpr/Event/ThankYou.tpl"
+          'template' => "{$templatePath}/CRM/Gdpr/Event/ThankYou.tpl",
         ]
       );
       //amend communication preference link/embed form in thank you page
@@ -444,7 +444,7 @@ function gdpr_civicrm_searchTasks($objectName, &$tasks) {
     if(CRM_Core_Permission::check('forget contact')) {
       $tasks[] = [
         'title' => E::ts('GDPR forget'),
-        'class' => 'CRM_Gdpr_Form_Task_Contact'
+        'class' => 'CRM_Gdpr_Form_Task_Contact',
       ];
     }
   }
@@ -460,7 +460,7 @@ function gdpr_civicrm_pageRun(&$page) {
     $templatePath = realpath(dirname(__FILE__).'/templates');
     CRM_Core_Region::instance('page-body')->add(
       [
-        'template' => "{$templatePath}/CRM/Gdpr/Page/ContactSummary.tpl"
+        'template' => "{$templatePath}/CRM/Gdpr/Page/ContactSummary.tpl",
       ]
     );
     $accept_activity = CRM_Gdpr_SLA_Utils::getContactLastAcceptance($cid);
