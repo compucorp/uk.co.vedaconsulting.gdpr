@@ -396,8 +396,8 @@ function gdpr_civicrm_tokenValues(&$values, $cids, $job = null, $tokens = [], $c
     $tokenValues = [];
     $cids = isset($cids) ? $cids : [];
     if ($context == 'CRM_Core_BAO_ActionSchedule') {
-      // Get tokens in an unsupported old way that needs to be re-written with token processor.
-      list($tokenValues) = _deprecated_gdpr_getTokenDetails($cids);
+      // Get extra contact details - that are probably no longer needed....
+      $tokenValues = _deprecated_gdpr_getTokenDetails($cids);
     }
     foreach ($cids as $cid) {
       if (!empty($tokenValues[$cid])) {
@@ -594,21 +594,12 @@ function gdpr_civicrm_preProcess($formName, &$form) {
 function _deprecated_gdpr_getTokenDetails(
   $contactIDs,
 ) {
-  CRM_Core_Error::deprecatedFunctionWarning('If you hit this in mailing code you should use flexmailer - otherwise use the token processor');
-  $params = [];
-  foreach ($contactIDs as $contactID) {
-    $params[] = [
-      CRM_Core_Form::CB_PREFIX . $contactID,
-      '=',
-      1,
-      0,
-      0,
-    ];
-  }
 
   $fields = array_merge(array_keys(CRM_Contact_BAO_Contact::exportableFields()),
     ['display_name', 'checksum', 'contact_id']
   );
+  $custom = [];
+
   foreach ($fields as $val) {
     // The unavailable fields are not available as tokens, do not have a one-2-one relationship
     // with contacts and are expensive to resolve.
@@ -616,19 +607,15 @@ function _deprecated_gdpr_getTokenDetails(
     // and upstream calls to this should populate return properties.
     $unavailableFields = ['group', 'tag'];
     if (!in_array($val, $unavailableFields)) {
-      $returnProperties[$val] = 1;
+      $returnProperties[] = $val;
+      $cfID = CRM_Core_BAO_CustomField::getKeyID($val);
+      if ($cfID) {
+        $custom[] = $cfID;
+      }
     }
   }
 
-  $custom = [];
-  foreach ($returnProperties as $name => $dontCare) {
-    $cfID = CRM_Core_BAO_CustomField::getKeyID($name);
-    if ($cfID) {
-      $custom[] = $cfID;
-    }
-  }
-
-  [$contactDetails] = CRM_Contact_BAO_Query::apiQuery($params, $returnProperties, NULL, NULL, 0, count($contactIDs), TRUE, FALSE, TRUE, CRM_Contact_BAO_Query::MODE_CONTACTS, NULL, TRUE);
+  $contactDetails = civicrm_api3('Contact', 'get', ['id' => ['IN' => $contactIDs], 'return' => $returnProperties])['values'];
 
   foreach ($contactIDs as $contactID) {
     if (array_key_exists($contactID, $contactDetails)) {
@@ -657,5 +644,5 @@ function _deprecated_gdpr_getTokenDetails(
       }
     }
   }
-  return [$contactDetails];
+  return $contactDetails;
 }
