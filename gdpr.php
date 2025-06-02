@@ -397,7 +397,7 @@ function gdpr_civicrm_tokenValues(&$values, $cids, $job = null, $tokens = [], $c
     $cids = isset($cids) ? $cids : [];
     if ($context == 'CRM_Core_BAO_ActionSchedule') {
       // Get tokens in an unsupported old way that needs to be re-written with token processor.
-      list($tokenValues) = _deprecated_gdpr_getTokenDetails($cids, [], FALSE, FALSE);
+      list($tokenValues) = _deprecated_gdpr_getTokenDetails($cids);
     }
     foreach ($cids as $cid) {
       if (!empty($tokenValues[$cid])) {
@@ -593,13 +593,6 @@ function gdpr_civicrm_preProcess($formName, &$form) {
  */
 function _deprecated_gdpr_getTokenDetails(
   $contactIDs,
-  $returnProperties = NULL,
-  $skipOnHold = TRUE,
-  $skipDeceased = TRUE,
-  $extraParams = NULL,
-  $tokens = [],
-  $className = NULL,
-  $jobID = NULL
 ) {
   CRM_Core_Error::deprecatedFunctionWarning('If you hit this in mailing code you should use flexmailer - otherwise use the token processor');
   $params = [];
@@ -613,35 +606,17 @@ function _deprecated_gdpr_getTokenDetails(
     ];
   }
 
-  // fix for CRM-2613
-  if ($skipDeceased) {
-    $params[] = ['is_deceased', '=', 0, 0, 0];
-  }
-
-  //fix for CRM-3798
-  if ($skipOnHold) {
-    $params[] = ['on_hold', '=', 0, 0, 0];
-  }
-
-  if ($extraParams) {
-    CRM_Core_Error::deprecatedWarning('Passing $extraParams to getTokenDetails() is not supported and will be removed in a future version');
-    $params = array_merge($params, $extraParams);
-  }
-
-  // if return properties are not passed then get all return properties
-  if (empty($returnProperties)) {
-    $fields = array_merge(array_keys(CRM_Contact_BAO_Contact::exportableFields()),
-      ['display_name', 'checksum', 'contact_id']
-    );
-    foreach ($fields as $val) {
-      // The unavailable fields are not available as tokens, do not have a one-2-one relationship
-      // with contacts and are expensive to resolve.
-      // @todo see CRM-17253 - there are some other fields (e.g note) that should be excluded
-      // and upstream calls to this should populate return properties.
-      $unavailableFields = ['group', 'tag'];
-      if (!in_array($val, $unavailableFields)) {
-        $returnProperties[$val] = 1;
-      }
+  $fields = array_merge(array_keys(CRM_Contact_BAO_Contact::exportableFields()),
+    ['display_name', 'checksum', 'contact_id']
+  );
+  foreach ($fields as $val) {
+    // The unavailable fields are not available as tokens, do not have a one-2-one relationship
+    // with contacts and are expensive to resolve.
+    // @todo see CRM-17253 - there are some other fields (e.g note) that should be excluded
+    // and upstream calls to this should populate return properties.
+    $unavailableFields = ['group', 'tag'];
+    if (!in_array($val, $unavailableFields)) {
+      $returnProperties[$val] = 1;
     }
   }
 
@@ -682,14 +657,5 @@ function _deprecated_gdpr_getTokenDetails(
       }
     }
   }
-
-  // $contactDetails = &$details[0] = is an array of [ contactID => contactDetails ]
-  // also call a hook and get token details
-  CRM_Utils_Hook::tokenValues($contactDetails,
-    $contactIDs,
-    $jobID,
-    $tokens,
-    $className
-  );
   return [$contactDetails];
 }
