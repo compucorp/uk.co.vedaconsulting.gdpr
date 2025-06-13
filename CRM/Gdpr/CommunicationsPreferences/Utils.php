@@ -384,7 +384,7 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
     //   in smarty5 so this is a quick refactor to move it to the PHP side without checking
     //   if we can simplify/cleanup.
     foreach ($form->channelEleNames as $channelName) {
-      $groupChannel[str_replace($containerPrefix, '', $channelName)] = ucwords($channelName);
+      $groupChannel[str_replace($containerPrefix, '', $channelName)] = ucwords(str_replace($containerPrefix, '', $channelName));
     }
     $form->assign('groupChannel', $groupChannel ?? []);
 
