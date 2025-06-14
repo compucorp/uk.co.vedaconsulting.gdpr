@@ -159,7 +159,7 @@
             var mismatchedChannelTxt = mismatchedChannels.join(', ');
             CRM.confirm({
               title: {/literal}'{ts escape="js"}{$groups_heading}{/ts}'{literal},
-              message: ts('{/literal}{ts escape='js' 1='%1'}We may communicate with you by %1 since this is used by a group you have selected.{/ts}{literal}', {'1': '<em>' + mismatchedChannelTxt + '</em>'})
+              message: '{/literal}{ts escape='js' 1='%1'}We may communicate with you by %1 since this is used by a group you have selected.{/ts}{literal}'.replace('%1', '<em>' + mismatchedChannelTxt + '</em>')
             })
               .on('crmConfirm:yes', function() {
                 $(mismatchedChannels).each(function(index, value){
