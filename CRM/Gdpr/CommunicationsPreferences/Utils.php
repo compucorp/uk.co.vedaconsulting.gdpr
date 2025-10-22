@@ -320,8 +320,8 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
     //To display Communication Preference URL in Thank you page for event
     if (!empty($cid)) {
       $commPrefURL = CRM_Gdpr_CommunicationsPreferences_Utils::getCommPreferenceURLForContact($cid);
-      $linkIntro   = CRM_Utils_Array::value('comm_pref_link_intro', $settings, NULL);
-      $linkLabel   = CRM_Utils_Array::value('comm_pref_link_label', $settings, 'Update Communication Preferences');
+      $linkIntro   = $settings['comm_pref_link_intro'] ?? NULL;
+      $linkLabel   = $settings['comm_pref_link_label'] ?? 'Update Communication Preferences';
       $form->assign('comm_pref_url', $commPrefURL);
       $form->assign('link_label', $linkLabel);
       $form->assign('link_intro', $linkIntro);
