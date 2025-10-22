@@ -330,7 +330,7 @@ WHERE s.contact_id = %1 ORDER BY s.date DESC";
     if (!empty($params['context']) && $params['context'] == 'activitycontactlist') {
       $params['offset'] = ($params['page'] - 1) * $params['rp'];
       $params['rowCount'] = $params['rp'];
-      $params['sort'] = CRM_Utils_Array::value('sortBy', $params);
+      $params['sort'] = $params['sortBy'] ?? NULL;
 
       if (!empty($params['rowCount']) && is_numeric($params['rowCount'])
         && is_numeric($params['offset']) && $params['rowCount'] > 0

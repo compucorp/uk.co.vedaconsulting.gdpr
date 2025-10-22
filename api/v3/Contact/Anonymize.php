@@ -26,7 +26,7 @@ function _civicrm_api3_contact_Anonymize_spec(&$spec) {
  * @throws API_Exception
  */
 function civicrm_api3_contact_Anonymize($params) {
-  $contactID = CRM_Utils_Array::value('id', $params);
+  $contactID = $params['id'] ?? NULL;
 
   if (!empty($params['check_permissions']) && !CRM_Contact_BAO_Contact_Permission::allow($contactID, CRM_Core_Permission::DELETE)) {
     throw new \Civi\API\Exception\UnauthorizedException('Permission denied to modify contact record');
