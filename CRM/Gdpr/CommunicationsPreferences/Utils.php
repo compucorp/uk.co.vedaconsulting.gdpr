@@ -614,7 +614,7 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
    * @param array $submittedValues
    *
    * @return array|false|null
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    * @throws \Civi\API\Exception\UnauthorizedException
    */
   public static function createCommsPrefActivity($contactID, $submittedValues = []) {
