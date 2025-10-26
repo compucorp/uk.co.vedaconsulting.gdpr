@@ -264,7 +264,7 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
         if(!empty($fields[$groupEleName]) && ($diff = array_diff_assoc($groupChannelArray, $channelArray))){
           //do something here.
           $diff = implode(', ', array_keys($diff));
-          $errors[$groupEleName] = E::ts("Communication Preferences {$diff} has to be selected for this group");
+          $errors[$groupEleName] = E::ts("Communication Preferences %1 has to be selected for this group", [1 => $diff]);
         }
       }
     }
