@@ -15,7 +15,7 @@
     <url desc="Licensing">http://www.gnu.org/licenses/agpl-3.0.html</url>
   </urls>
   <releaseDate>2026-06-11</releaseDate>
-  <version>3.8.2</version>
+  <version>3.8.3</version>
   <develStage>stable</develStage>
   <compatibility>
     <ver>6.12</ver>
@@ -37,14 +37,10 @@
     <mixin>menu-xml@1.0.0</mixin>
     <mixin>mgd-php@2.0.0</mixin>
     <mixin>smarty@1.0.3</mixin>
-    <mixin>scan-classes@1.0.0</mixin>
   </mixins>
   <classloader>
     <psr0 prefix="CRM_" path="."/>
     <psr4 prefix="Civi\" path="Civi"/>
   </classloader>
   <upgrader>CRM_Gdpr_Upgrader</upgrader>
-  <requires>
-    <ext>legacycustomsearches</ext>
-  </requires>
 </extension>
