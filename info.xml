@@ -14,8 +14,8 @@
     <url desc="Support">https://vedaconsulting.co.uk</url>
     <url desc="Licensing">http://www.gnu.org/licenses/agpl-3.0.html</url>
   </urls>
-  <releaseDate>2026-06-11</releaseDate>
-  <version>3.8.3</version>
+  <releaseDate>2026-10-28</releaseDate>
+  <version>3.8.4</version>
   <develStage>stable</develStage>
   <compatibility>
     <ver>6.12</ver>
