@@ -70,7 +70,7 @@
       {assign var=groupChannel value=$channelName|replace:$containerPrefix:''}
       {if $commPrefGroupsetting.$elementName.$groupChannel}
         <span class="group-channel-matrix">
-      {$groupChannel|ucwords}
+      {$groupChannel|capitalize}
     </span>
       {/if}
   {/foreach}
