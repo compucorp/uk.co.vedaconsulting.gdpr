@@ -40,7 +40,7 @@
                 <tr class="crm-contact-custom-search-form-row-{$element}">
                     {if $element|strstr:'_date'}
                         <!-- <td class="label">Subscription Date</td> -->
-                        <td>&nbsp;{ts}Subscription Date {/ts} : {include file="CRM/Core/DateRange.tpl" fieldName=$element from='_low' to='_high'}</td>
+                        <td>&nbsp;{ts}Subscription Date {/ts} : {include file="CRM/Core/DatePickerRange.tpl" fieldName=$element from='_low' to='_high' hideRelativeLabel=1}</td>
                     {else}
                         <td class="label">{$form.$element.label}</td>
                         <td>{$form.$element.html}</td>
